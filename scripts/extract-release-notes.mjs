@@ -39,28 +39,54 @@ try {
 // swallowed all of the following 2.0.0 section, including its BREAKING
 // CHANGES block, into 2.0.1's "notes"). Match 1 or 2 leading '#'s so both
 // heading levels are recognized as section boundaries.
-const lines = changelog.split('\n');
-const headingRe = /^#{1,2} \[([^\]]+)\]/;
-let start = -1;
-let end = lines.length;
+//
+// A FIRST release's heading has no compare link at all (no prior tag to
+// diff against), e.g. this repo's own CHANGELOG.md: `# 1.0.0 (2026-08-13)`
+// -- no brackets (CodeRabbit catch on PR #52, verified against this exact
+// file). The unbracketed form must still be recognized as both a possible
+// match AND a section-boundary, or an unbracketed heading is invisible to
+// the loop and gets silently swallowed into the preceding section, same
+// failure shape as the missing-'#'-level bug above.
+/**
+ * @param {string} changelog
+ * @param {string} version
+ * @returns {string | null}
+ */
+export function extractReleaseNotes(changelog, version) {
+  const lines = changelog.split('\n');
+  const headingRe = /^#{1,2} (?:\[)?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)(?:\]?.*)?$/;
+  const changelogHeadingRe = /^#{1,2} Changelog$/;
+  let start = -1;
+  let end = lines.length;
 
-for (let i = 0; i < lines.length; i++) {
-  const m = lines[i].match(headingRe);
-  if (!m) continue;
-  if (start === -1 && m[1] === version) {
-    start = i + 1; // section body starts after the heading line
-  } else if (start !== -1) {
-    end = i; // next heading closes the section
-    break;
+  for (let i = 0; i < lines.length; i++) {
+    const heading = lines[i].match(headingRe);
+    const isChangelogHeading = lines[i].match(changelogHeadingRe);
+    if (start === -1) {
+      if (heading?.[1] === version) {
+        start = i + 1;
+      }
+      continue;
+    }
+    if (heading || isChangelogHeading) {
+      end = i;
+      break;
+    }
   }
+
+  if (start === -1) {
+    return null;
+  }
+
+  return lines.slice(start, end).join('\n').trim();
 }
 
-if (start === -1) {
+const section = extractReleaseNotes(changelog, version);
+
+if (section === null) {
   console.error(`no CHANGELOG.md section found for version ${version}`);
   process.exit(1);
 }
-
-const section = lines.slice(start, end).join('\n').trim();
 
 if (!section) {
   console.error(`CHANGELOG.md section for ${version} is empty`);
