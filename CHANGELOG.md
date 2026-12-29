@@ -1,3 +1,11 @@
+## [4.0.5](https://github.com/WYRE-AI/node-connectwise-automate/compare/v4.0.4...v4.0.5) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump vite to a patched version (CVE-2026-140097) ([#121](https://github.com/WYRE-AI/node-connectwise-automate/issues/121)) ([2ffa06a](https://github.com/WYRE-AI/node-connectwise-automate/commit/2ffa06a6bbea59e8a41903243ab99e770da4970d))
+
+
 ## [4.0.4](https://github.com/WYRE-AI/node-connectwise-automate/compare/v4.0.3...v4.0.4) (2026-11-15)
 
 
